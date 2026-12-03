@@ -630,59 +630,6 @@
             color: #555;
         }
 
-        /* Trial notice - remove together with the trial script block */
-        .trial-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.6);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .trial-overlay.visible {
-            display: flex;
-        }
-
-        .trial-modal {
-            background: white;
-            border-radius: 16px;
-            padding: 30px;
-            max-width: 480px;
-            text-align: center;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-        }
-
-        .trial-modal h3 {
-            color: #0f3460;
-            margin-bottom: 15px;
-        }
-
-        .trial-modal p {
-            color: #444;
-            line-height: 1.5;
-            margin-bottom: 25px;
-        }
-
-        .drop-zone.disabled,
-        .drop-zone.disabled:hover {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-            border-color: #533483;
-            background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
-        }
-
-        .download-btn:disabled,
-        .reset-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-
         @media (max-width: 768px) {
             body {
                 padding: 10px;
@@ -925,14 +872,6 @@
         </div>
     </div>
 
-    <div class="trial-overlay" id="trialOverlay">
-        <div class="trial-modal">
-            <h3>⚠️ Wersja testowa</h3>
-            <p id="trialMessage"></p>
-            <button class="download-btn" id="trialCloseBtn">OK</button>
-        </div>
-    </div>
-
     <script>
         let processedData = null;
         
@@ -981,8 +920,6 @@
 
         // A loaded file is shared by both tabs - each tab only calculates it differently
         function processFile(file) {
-            if (trialExpired) return;
-
             uploadSection.style.display = 'none';
             processing.style.display = 'block';
             fieldUploadSection.style.display = 'none';
@@ -1940,27 +1877,6 @@
             downloadCSV(generateFieldDetailedCSV(), 'raport_szczegolowy_pracownicy_fizyczni.csv');
         });
         document.getElementById('field-resetBtn').addEventListener('click', resetView);
-
-        // ===== Trial notice - remove once premium access is purchased =====
-        // 30.10 is the last day of the trial; the page is locked from 31.10.2026 00:00
-        const TRIAL_LOCK_DATE = new Date(2026, 9, 31);
-        const trialExpired = new Date() >= TRIAL_LOCK_DATE;
-
-        document.getElementById('trialMessage').textContent = trialExpired
-            ? 'Wersja testowa wygasła 30.10. W celu przedłużenia usługi konieczne jest wykupienie dostępu premium.'
-            : 'Wersja testowa wygaśnie 30.10. W celu przedłużenia usługi konieczne jest wykupienie dostępu premium.';
-        document.getElementById('trialOverlay').classList.add('visible');
-        document.getElementById('trialCloseBtn').addEventListener('click', () => {
-            document.getElementById('trialOverlay').classList.remove('visible');
-        });
-
-        if (trialExpired) {
-            // Lock everything except switching tabs (and closing the notice)
-            document.querySelectorAll('.container button:not(.tab-btn), .container input').forEach(control => {
-                control.disabled = true;
-            });
-            document.querySelectorAll('.drop-zone').forEach(zone => zone.classList.add('disabled'));
-        }
     </script>
 </body>
 </html>
